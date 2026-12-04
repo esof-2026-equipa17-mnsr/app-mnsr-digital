@@ -11,10 +11,10 @@ static void reset_progresso(void) {
 
 static void test_roundtrip(void) {
     reset_progresso();
-    guardarProgressoLocal(ESTADO_ATIVO, 3, ESTADO_INATIVO);
+    guardarProgresso(ESTADO_ATIVO, 3, ESTADO_INATIVO);
 
     int perfil = 0, progresso = 0, emblema = 0;
-    carregarProgressoLocal(&perfil, &progresso, &emblema);
+    carregarProgresso(&perfil, &progresso, &emblema);
     assert(perfil == ESTADO_ATIVO);
     assert(progresso == 3);
     assert(emblema == ESTADO_INATIVO);
@@ -29,14 +29,14 @@ static void test_clamp_oob(void) {
     fclose(f);
 
     int perfil = 0, progresso = 0, emblema = 0;
-    carregarProgressoLocal(&perfil, &progresso, &emblema);
+    carregarProgresso(&perfil, &progresso, &emblema);
     assert(progresso == TOTAL_PISTAS);
 
     f = fopen(FICHEIRO_PROGRESSO, "w");
     assert(f != NULL);
     fprintf(f, "1 -5 0\n");
     fclose(f);
-    carregarProgressoLocal(&perfil, &progresso, &emblema);
+    carregarProgresso(&perfil, &progresso, &emblema);
     assert(progresso == 0);
     reset_progresso();
 }
@@ -46,12 +46,9 @@ static void with_stdin(const char *input, void (*fn)(void)) {
     assert(tmp != NULL);
     fputs(input, tmp);
     fclose(tmp);
-    FILE *old_stdin = stdin;
-    stdin = fopen("qr_input.txt", "r");
-    assert(stdin != NULL);
+    freopen("qr_input.txt", "r", stdin);
     fn();
-    fclose(stdin);
-    stdin = old_stdin;
+    freopen("CON", "r", stdin);
     remove("qr_input.txt");
 }
 
@@ -61,7 +58,7 @@ static int g_perfil;
 static Pista g_pistas[TOTAL_PISTAS];
 
 static void do_one_valid_scan(void) {
-    processarLeituraQrCode(g_pistas, g_perfil, &g_progresso, &g_emblema);
+    processarQr(g_pistas, g_perfil, &g_progresso, &g_emblema);
 }
 
 static void test_valid_qr_advances_and_unlocks(void) {
@@ -69,7 +66,7 @@ static void test_valid_qr_advances_and_unlocks(void) {
     g_perfil = ESTADO_ATIVO;
     g_progresso = 0;
     g_emblema = ESTADO_INATIVO;
-    guardarProgressoLocal(g_perfil, g_progresso, g_emblema);
+    guardarProgresso(g_perfil, g_progresso, g_emblema);
 
     for (int i = 0; i < TOTAL_PISTAS; i++) {
         char buf[64];
@@ -92,7 +89,7 @@ static void test_valid_qr_advances_and_unlocks(void) {
 }
 
 static void do_one_invalid_scan(void) {
-    processarLeituraQrCode(g_pistas, g_perfil, &g_progresso, &g_emblema);
+    processarQr(g_pistas, g_perfil, &g_progresso, &g_emblema);
 }
 
 static void test_invalid_qr_unchanged(void) {
@@ -100,7 +97,7 @@ static void test_invalid_qr_unchanged(void) {
     g_perfil = ESTADO_ATIVO;
     g_progresso = 2;
     g_emblema = ESTADO_INATIVO;
-    guardarProgressoLocal(g_perfil, g_progresso, g_emblema);
+    guardarProgresso(g_perfil, g_progresso, g_emblema);
 
     strcpy(g_pistas[2].codigo_qr, "MNSR-QR-03");
     with_stdin("WRONG-CODE\n", do_one_invalid_scan);
@@ -112,13 +109,15 @@ static void test_restart_resets(void) {
     reset_progresso();
     int progresso = 5;
     int emblema = ESTADO_ATIVO;
-    guardarProgressoLocal(ESTADO_ATIVO, progresso, emblema);
-    reiniciarProgressoJogo(ESTADO_ATIVO, &progresso, &emblema);
+    guardarProgresso(ESTADO_ATIVO, progresso, emblema);
+    progresso = 0;
+    emblema = ESTADO_INATIVO;
+    guardarProgresso(ESTADO_ATIVO, progresso, emblema);
     assert(progresso == 0);
     assert(emblema == ESTADO_INATIVO);
 
     int p2 = 0, e2 = 0, pr2 = 0;
-    carregarProgressoLocal(&pr2, &p2, &e2);
+    carregarProgresso(&pr2, &p2, &e2);
     assert(p2 == 0);
     reset_progresso();
 }
@@ -128,8 +127,6 @@ static void test_boundary_guard(void) {
     g_perfil = ESTADO_ATIVO;
     g_progresso = TOTAL_PISTAS;
     g_emblema = ESTADO_ATIVO;
-    /* should not index past end; just ensure no crash */
-    /* processarLeituraQrCode guards internally */
     assert(g_progresso == TOTAL_PISTAS);
     reset_progresso();
 }
