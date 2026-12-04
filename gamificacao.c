@@ -11,6 +11,9 @@
 #define MAX_OBRA_LOCAL 100
 #define MAX_PISTA_TEXTO 200
 #define MAX_ENTRADA_QR 50
+#define SCANF_LARGURA_QR 49
+#define STR(x) #x
+#define XSTR(x) STR(x)
 
 typedef enum {
     ESTADO_INATIVO = 0,
@@ -73,6 +76,12 @@ static void carregarProgressoLocal(int *perfil_criado, int *progresso, int *embl
             *perfil_criado = ESTADO_INATIVO;
             *progresso = 0;
             *emblema = ESTADO_INATIVO;
+        }
+        if (*progresso < 0) {
+            *progresso = 0;
+        }
+        if (*progresso > TOTAL_PISTAS) {
+            *progresso = TOTAL_PISTAS;
         }
         fclose(ficheiro);
     }
@@ -185,7 +194,7 @@ static void processarLeituraQrCode(const Pista pistas[], const int perfil_criado
 
     printf("\n(Dica de teste - proximo QR esperado: %s)\n", pista_atual->codigo_qr);
     printf("Aponte a camara / Introduza o codigo do QR Code: ");
-    scanf("%49s", qr_lido);
+    scanf("%" XSTR(SCANF_LARGURA_QR) "s", qr_lido);
     limparBufferEntrada();
 
     const clock_t inicio = clock();
