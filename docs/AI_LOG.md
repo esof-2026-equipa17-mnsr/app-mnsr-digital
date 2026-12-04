@@ -86,3 +86,14 @@ Projeto: App MNSR Digital | Equipa: 17
   - [x] Validação do *clamp* do progresso carregado para o intervalo `[0, TOTAL_PISTAS]`
   - [x] Sincronização rigorosa da largura do `scanf` com `SCANF_LARGURA_QR` para prevenir *buffer overflows*
   - [x] Inclusão de `test_gamificacao.c` no `CMakeLists.txt` e verificação da execução bem-sucedida dos testes unitários localmente
+
+## Entrada 7
+- **Data / Autor:** 2026-12-04 | Gabriel (Equipa 17)
+- **Módulo/fase:** Manutenção / Refatoração (Micro-refatorização)
+- **Componente Alvo:** `gamificacao.c`
+- **Ferramenta:** Claude (Anthropic / Claude Code)
+- **Prompt Submetido:** "/ponytail main.c roteiros.c gamificacao.c assistente.c test_gamificacao.c"
+- **Refatoração:** Consolidação da chamada de `guardarProgressoLocal` dentro de `registarDescobertaPista`, eliminando o `if/else` redundante.
+- **Validação Humana & Auditoria:**
+  - [x] Verificação da integridade do fluxo de persistência (commit `ebdf71c` na branch `refactor/ponytail-simplify`).
+  - [x] Confirmação de que o comportamento funcional foi preservado após a eliminação da redundância.
