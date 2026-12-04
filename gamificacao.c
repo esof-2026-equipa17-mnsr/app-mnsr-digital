@@ -174,11 +174,9 @@ static void registarDescobertaPista(const Pista *pista, const int perfil_criado,
 
     if (*progresso == TOTAL_PISTAS) {
         *emblema = ESTADO_ATIVO;
-        guardarProgressoLocal(perfil_criado, *progresso, *emblema);
         mostrarEmblemaVirtual();
-    } else {
-        guardarProgressoLocal(perfil_criado, *progresso, *emblema);
     }
+    guardarProgressoLocal(perfil_criado, *progresso, *emblema);
 }
 
 static void processarLeituraQrCode(const Pista pistas[], const int perfil_criado,
