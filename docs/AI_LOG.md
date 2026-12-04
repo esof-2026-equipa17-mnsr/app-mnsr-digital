@@ -73,3 +73,16 @@ Projeto: App MNSR Digital | Equipa: 17
   - [x] Compilação e execução dos cenários funcionais no CLion sem qualquer regressão
   - [x] Nova execução da análise estática (`Inspect Code` / Clang-Tidy) no CLion confirmando a redução de **25 para 0 alertas** de C/C++
   - [x] Submissão em *commits* atómicos na branch `refactor/clean-code-roteiros` e abertura de *Pull Request* com *Checklist de Clean Code* para *Peer Code Review*
+
+## Entrada 6
+- **Data / Autor:** 2026-11-16 | Gabriel (Equipa 17)
+- **Módulo/fase:** Sessão 5 — Qualidade de Código, Análise Estática e Refatorização (Momento 2)
+- **Componente Alvo:** `gamificacao.c` e `test_gamificacao.c` (Pull Request `#27`)
+- **Ferramenta:** Google Gemini
+- **Prompt Submetido:** "Analisar os code smells, duplicações e robustez em gamificacao.c, garantindo Clean Code em C, segurança na leitura de inputs com largura estática e validação rigorosa de estados/progresso."
+- **Código Gerado pela IA:** Introdução de `#define` para larguras de buffers (`MAX_CODIGO_QR`, `MAX_OBRA_LOCAL`, `MAX_PISTA_TEXTO`, `MAX_ENTRADA_QR`, `SCANF_LARGURA_QR`), enums para estados e opções de menu (`EstadoFlag`, `ConfirmacaoAcao`, `OpcaoMenuTesouro`), isolamento de funções `static` de responsabilidade única para validação, gestão segura de ficheiros e suporte a testes unitários em `test_gamificacao.c`.
+- **Validação Humana & Auditoria:**
+  - [x] Revisão por pares e aprovação do Pull Request `#27` pela equipa
+  - [x] Validação do *clamp* do progresso carregado para o intervalo `[0, TOTAL_PISTAS]`
+  - [x] Sincronização rigorosa da largura do `scanf` com `SCANF_LARGURA_QR` para prevenir *buffer overflows*
+  - [x] Inclusão de `test_gamificacao.c` no `CMakeLists.txt` e verificação da execução bem-sucedida dos testes unitários localmente
