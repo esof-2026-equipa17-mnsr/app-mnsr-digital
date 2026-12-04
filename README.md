@@ -46,3 +46,20 @@ app-mnsr-digital/
 ├── CMakeLists.txt    # Configuração de compilação CMake
 ├── README.md         # Documentação principal do produto
 └── AI_LOG.md         # Registo de proveniência e validação de IA Generativa
+
+---
+
+### Compilação e Execução
+
+1. Instalar CMake e um compilador C (GCC/Clang).
+2. Na raiz do projeto:
+   ```bash
+   mkdir build && cd build
+   cmake ..
+   make
+   ./app-mnsr-digital
+   ```
+3. Executar os testes automatizados:
+   ```bash
+   ctest --output-on-failure
+   ```
